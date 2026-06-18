@@ -85,3 +85,4 @@ node --test
 - [`docs/`](docs) — 기획 문서(제품 요구사항, 기술 요구사항, 사용자 플로우,
   데이터 모델, 디자인 시스템, 작업 목록, 테스트 케이스)
 - [`plan.md`](plan.md) — 설계 결정 기록(v1 로컬 전용 → v2 Supabase 인증 도입)
+- [`WORKFLOW.md`](WORKFLOW.md) — 작업 기록

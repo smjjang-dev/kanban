@@ -122,6 +122,16 @@ node --test
 - [`docs/tasks.md`](docs/tasks.md) — 완료 작업 체크리스트 + 향후 백로그
 - [`docs/test-cases.md`](docs/test-cases.md) — 수동 QA 체크리스트
 
+## 작업 기록(WORKFLOW)
+
+[`WORKFLOW.md`](WORKFLOW.md)에 이 프로젝트에서 사용자가 작성한 프롬프트 원문과,
+그에 대응해 수행한 작업 요약을 시간순으로 기록한다(`day03/todoapp`과 동일한
+패턴). **사용자 요청을 하나 처리할 때마다(코드/문서 변경이 있는 작업 단위로)
+`WORKFLOW.md`에 새 섹션을 추가할 것.** 프롬프트는 원문을 그대로(인용구로) 적고,
+작업 내용은 불릿으로 요약한다. 개인정보·키·비밀번호·접속 URL 등 공개되면 안 되는
+정보는 리터럴 값을 적지 말고 마스킹해서 지칭만 한다(예: "Supabase 프로젝트 URL",
+"anon key").
+
 ## 주의사항
 
 - Supabase JS SDK는 ESM CDN(`esm.sh`) 대신 **UMD CDN 빌드**
