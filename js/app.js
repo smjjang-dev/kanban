@@ -1,19 +1,35 @@
 (function () {
   const { COLUMNS, createBoard, createCard, addCard, updateCard, deleteCard, moveCard } =
     window.BoardLogic;
-  const { loadBoard, saveBoard } = window.BoardStorage;
+  const BoardApi = window.BoardApi;
+  const KanbanAuth = window.KanbanAuth;
 
-  let board = loadBoard(createBoard());
+  let board = createBoard();
+  let boardId = null;
+  let userId = null;
   // ui.adding: 카드 추가 폼이 열려 있는 컬럼 id, ui.editing: 수정 폼이 열려 있는 카드 id
   const ui = { adding: null, editing: null };
 
-  function persist() {
-    saveBoard(board);
-  }
+  const greetingEl = document.getElementById('greeting');
+  const logoutBtn = document.getElementById('logout-btn');
 
   function closeForms() {
     ui.adding = null;
     ui.editing = null;
+  }
+
+  async function reloadFromServer() {
+    const result = await BoardApi.fetchBoard(userId);
+    boardId = result.boardId;
+    board = result.board;
+  }
+
+  async function handleRemoteError(err) {
+    console.error(err);
+    alert('서버와 통신 중 오류가 발생했습니다. 최신 상태로 다시 불러옵니다.');
+    await reloadFromServer();
+    closeForms();
+    render();
   }
 
   function createCardForm({ columnId, card }) {
@@ -38,11 +54,15 @@
       deleteBtn.type = 'button';
       deleteBtn.className = 'delete-btn';
       deleteBtn.textContent = '삭제';
-      deleteBtn.addEventListener('click', () => {
-        board = deleteCard(board, columnId, card.id);
-        persist();
-        closeForms();
-        render();
+      deleteBtn.addEventListener('click', async () => {
+        try {
+          await BoardApi.deleteCardRemote(card.id);
+          board = deleteCard(board, columnId, card.id);
+          closeForms();
+          render();
+        } catch (err) {
+          await handleRemoteError(err);
+        }
       });
       actions.appendChild(deleteBtn);
     }
@@ -68,20 +88,29 @@
     form.appendChild(descInput);
     form.appendChild(actions);
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = titleInput.value.trim();
       if (!title) return;
       const description = descInput.value.trim();
 
-      if (card) {
-        board = updateCard(board, columnId, card.id, { title, description });
-      } else {
-        board = addCard(board, columnId, createCard(title, description));
+      try {
+        if (card) {
+          await BoardApi.updateCardRemote(card.id, { title, description });
+          board = updateCard(board, columnId, card.id, { title, description });
+        } else {
+          const inserted = await BoardApi.insertCard(boardId, userId, columnId, {
+            title,
+            description,
+            position: board[columnId].length,
+          });
+          board = addCard(board, columnId, inserted);
+        }
+        closeForms();
+        render();
+      } catch (err) {
+        await handleRemoteError(err);
       }
-      persist();
-      closeForms();
-      render();
     });
 
     return form;
@@ -152,7 +181,7 @@
       listEl.classList.remove('drag-over');
     });
 
-    listEl.addEventListener('drop', (e) => {
+    listEl.addEventListener('drop', async (e) => {
       e.preventDefault();
       listEl.classList.remove('drag-over');
       const data = e.dataTransfer.getData('text/plain');
@@ -164,8 +193,16 @@
       const toIndex = afterElement ? siblings.indexOf(afterElement) : siblings.length;
 
       board = moveCard(board, cardId, fromColumn, columnId, toIndex);
-      persist();
       render();
+
+      try {
+        if (fromColumn !== columnId) {
+          await BoardApi.updatePositions(fromColumn, board[fromColumn]);
+        }
+        await BoardApi.updatePositions(columnId, board[columnId]);
+      } catch (err) {
+        await handleRemoteError(err);
+      }
     });
   }
 
@@ -209,5 +246,20 @@
     });
   });
 
-  render();
+  logoutBtn.addEventListener('click', async () => {
+    await KanbanAuth.signOut();
+    window.location.href = 'login.html';
+  });
+
+  (async function init() {
+    const session = await KanbanAuth.requireSession();
+    if (!session) return;
+    userId = session.user.id;
+
+    const nickname = await BoardApi.fetchProfile(userId);
+    greetingEl.textContent = `${nickname}님 안녕하세요`;
+
+    await reloadFromServer();
+    render();
+  })();
 })();

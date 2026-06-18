@@ -13,15 +13,28 @@
 - [x] 기획 문서 7종(`docs/prd.md`/`trd.md`/`user-flow.md`/`database-design.md`/
   `design-system.md`/`tasks.md`/`test-cases.md`) 작성
 
+## 완료된 작업 (v2 — Supabase 인증, 2026-06-18)
+
+- [x] 기존 `day03/todoapp` Supabase 프로젝트(`mkwodsholwmsgazddrqp.supabase.co`)에
+  `kanban_profiles`/`kanban_boards`/`kanban_cards` 테이블 + RLS + 가입 트리거
+  적용(`database-design.md`)
+- [x] `js/storage.js`(localStorage) 제거, `js/boardApi.js`로 교체(동작별
+  Supabase CRUD, `board.js` 인터페이스는 그대로 유지)
+- [x] `js/config.js`/`js/supabaseClient.js`/`js/auth.js` — UMD CDN 빌드로
+  Supabase JS SDK 로드(ESM 미사용, `file://` 호환 유지)
+- [x] `login.html`/`signup.html` 신규 작성, `index.html`에 `requireSession()`
+  가드 + 헤더 인사말/로그아웃 버튼 추가
+- [x] `js/app.js`를 비동기 Supabase 데이터 흐름으로 수정(추가/수정/삭제/이동
+  모두 원격 CRUD 후 로컬 반영)
+- [x] `npm test` 11개 단위테스트 그대로 통과 확인(`board.js` 무변경)
+
 ## 향후 백로그
 
 [`prd.md`](prd.md) 로드맵 항목을 작업 단위로 분해. 우선순위는 미정(필요 시 재배치).
 
 | 작업 | 관련 문서 |
 |---|---|
-| Supabase 프로젝트 생성 + `kanban_boards`/`kanban_cards` 테이블/RLS 적용 | [`database-design.md`](database-design.md) |
-| `js/storage.js`를 Supabase 어댑터로 교체(`board.js` 인터페이스 유지) | [`trd.md`](trd.md) |
-| 이메일/비밀번호 인증 + 로그인/회원가입 화면 (`day03/todoapp` 패턴 재사용) | [`user-flow.md`](user-flow.md), [`trd.md`](trd.md) |
+| OAuth 소셜 로그인(Google/GitHub) | [`trd.md`](trd.md) |
 | 멀티보드 (보드 생성/선택/삭제 화면) | [`prd.md`](prd.md), [`database-design.md`](database-design.md) |
 | 컬럼 커스터마이징 (추가/삭제/이름변경) — `kanban_columns` 테이블 도입 | [`database-design.md`](database-design.md) 향후 확장 절 |
 | 카드 속성 확장 (라벨/우선순위/마감일) | [`prd.md`](prd.md) |
